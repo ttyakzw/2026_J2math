@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>円周角タイムトライアル | J2 Math</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- フォント：BIZ UDPゴシック（数字や似た形の字を見分けやすいユニバーサルデザイン書体） -->
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!--
+  index.html は「画面の骨組み」だけを書くファイルです。
+  見た目 → css/style.css　　動き → js/ フォルダの中
+  画面は4つ（start / quiz / result / records）あり、
+  class="screen active" がついているものだけが表示されます。
+-->
+<div id="app">
+
+  <header class="topbar">
+    <div class="logo">円周角タイムトライアル</div>
+    <div class="topstat" id="topStat"></div>
+  </header>
+
+  <!-- ===================== ① スタート画面 ===================== -->
+  <section class="screen active" id="screen-start">
+    <div class="card">
+      <h2>あなたの情報</h2>
+      <div class="idrow">
+        <label>クラス
+          <select id="selClass"></select>
+        </label>
+        <label>出席番号
+          <input id="inpNumber" type="text" inputmode="numeric" maxlength="3" placeholder="例：12" autocomplete="off">
+        </label>
+      </div>
+      <p class="note">名前は送信しません。記録はこの端末にも保存されます。</p>
+    </div>
+
+    <div class="card">
+      <h2>レベルを選ぼう</h2>
+      <div class="levels" id="levelList"></div>
+    </div>
+
+    <div class="card rules">
+      <h2>ルール</h2>
+      <p id="ruleText"></p>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary big" id="btnStart">スタート ▶</button>
+      <button class="btn ghost" id="btnRecords">自分の記録を見る</button>
+    </div>
+  </section>
+
+  <!-- ===================== ② 出題画面 ===================== -->
+  <section class="screen" id="screen-quiz">
+    <div class="timerrow">
+      <div class="timer" id="timerNum">180</div>
+      <div class="track"><div class="fill" id="timerFill"></div></div>
+    </div>
+    <div class="qhead">
+      <span class="tag" id="qTag"></span>
+      <span class="prog" id="qProg"></span>
+      <span class="streak" id="streak"></span>
+      <button class="btn ghost small" id="btnQuit" type="button">タイトルへ</button>
+    </div>
+
+    <div class="card qcard">
+      <p class="qtext" id="qText"></p>
+      <div class="figwrap" id="qFig"></div>
+    </div>
+
+    <div class="card">
+      <div class="ansrow">
+        <span class="alabel">∠x ＝</span>
+        <span class="numbox" id="ansBox" aria-live="polite"></span>
+        <span class="alabel">°</span>
+      </div>
+      <div class="numpad" id="numpad"></div>
+    </div>
+
+    <div class="msg" id="hintBox"></div>
+    <div class="msg" id="fbBox" aria-live="polite"></div>
+    <div class="explain" id="explainBox"></div>
+
+    <div class="btnrow" id="preBtns">
+      <button class="btn primary big" id="btnCheck">答え合わせ ✓</button>
+      <button class="btn hint" id="btnHint">ヒント</button>
+    </div>
+    <div class="btnrow" id="postBtns" hidden>
+      <button class="btn primary big" id="btnNext">次の問題 ▶</button>
+    </div>
+  </section>
+
+  <!-- ===================== ③ 結果画面 ===================== -->
+  <section class="screen" id="screen-result">
+    <div class="card resultcard" id="resultCard"></div>
+    <div class="card">
+      <h2>先生に記録を送る</h2>
+      <div class="btnrow">
+        <button class="btn primary" id="btnSend">成績を送信する</button>
+      </div>
+      <p class="note" id="sendMsg"></p>
+    </div>
+    <div class="card">
+      <h2>授業プリント 復習ガイド</h2>
+      <div id="reviewList"></div>
+    </div>
+    <div class="card">
+      <h2>ふり返り</h2>
+      <div class="qlist" id="qList"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="btnRetry">同じレベルでもう一度</button>
+      <button class="btn ghost" id="btnHome">レベルを選び直す</button>
+      <button class="btn ghost" id="btnRecords2">自分の記録</button>
+    </div>
+  </section>
+
+  <!-- ===================== ④ 自分の記録 ===================== -->
+  <section class="screen" id="screen-records">
+    <div class="card">
+      <h2>正答率の変化（最近10回）</h2>
+      <div id="chartRate"></div>
+    </div>
+    <div class="card">
+      <h2>問題の種類ごとの正答率（これまでの合計）</h2>
+      <div id="typeBars"></div>
+    </div>
+    <div class="card">
+      <h2>これまでの記録</h2>
+      <div class="tablewrap"><table class="histtable" id="histTable"></table></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnBack">← もどる</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 読みこむ順番が大事：設定 → 道具 → 問題 → 保存 → 送信 → 本体 -->
+<script src="js/config.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/sender.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
