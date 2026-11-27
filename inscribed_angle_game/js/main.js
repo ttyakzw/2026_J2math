@@ -27,6 +27,7 @@ const S = {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
+  $('app').classList.toggle('quizmode', id === 'screen-quiz');  // 出題画面だけ横に広げる
   window.scrollTo(0, 0);
 }
 
@@ -102,6 +103,8 @@ function showQuestion() {
   ['hintBox', 'fbBox'].forEach(id => $(id).className = 'msg');
   $('explainBox').className = 'explain';
   $('preBtns').hidden = false; $('postBtns').hidden = true;
+  $('qRight').classList.remove('done');      // 数字パッドを再び表示
+  $('qRight').scrollTop = 0;
   $('btnHint').disabled = false;
 }
 
@@ -159,6 +162,8 @@ function finishQuestion(ok, timeout) {
     q.steps.map((s, i) => `<div class="st"><span class="stn">${i + 1}</span><div>${s}</div></div>`).join('') +
     `</div><div class="ref">プリント：${TYPES[q.type].review}</div>`;
   $('preBtns').hidden = true; $('postBtns').hidden = false;
+  $('qRight').classList.add('done');         // 答えたら数字パッドを隠し、結果・次へ・解説を上に詰める
+  $('fbBox').scrollIntoView({ block: 'nearest' });
   $('btnNext').textContent = (timeout || S.idx + 1 >= CONFIG.TOTAL_QUESTIONS) ? '結果を見る ▶' : '次の問題 ▶';
   $('btnNext').dataset.end = timeout ? '1' : '';
 }

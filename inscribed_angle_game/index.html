@@ -68,30 +68,39 @@
       <button class="btn ghost small" id="btnQuit" type="button">タイトルへ</button>
     </div>
 
-    <div class="card qcard">
-      <p class="qtext" id="qText"></p>
-      <div class="figwrap" id="qFig"></div>
-    </div>
-
-    <div class="card">
-      <div class="ansrow">
-        <span class="alabel">∠x ＝</span>
-        <span class="numbox" id="ansBox" aria-live="polite"></span>
-        <span class="alabel">°</span>
+    <!-- 横長の画面では「左：問題」「右：解答パネル」に並ぶ（スクロールなしで答え合わせ→次へ） -->
+    <div class="quizgrid">
+      <div class="qleft">
+        <div class="card qcard">
+          <p class="qtext" id="qText"></p>
+          <div class="figwrap" id="qFig"></div>
+        </div>
+        <div class="msg" id="hintBox"></div>
       </div>
-      <div class="numpad" id="numpad"></div>
-    </div>
 
-    <div class="msg" id="hintBox"></div>
-    <div class="msg" id="fbBox" aria-live="polite"></div>
-    <div class="explain" id="explainBox"></div>
+      <div class="qright" id="qRight">
+        <div class="card anscard">
+          <div class="ansrow">
+            <span class="alabel">∠x ＝</span>
+            <span class="numbox" id="ansBox" aria-live="polite"></span>
+            <span class="alabel">°</span>
+          </div>
+          <div class="numpad" id="numpad"></div>
+        </div>
 
-    <div class="btnrow" id="preBtns">
-      <button class="btn primary big" id="btnCheck">答え合わせ ✓</button>
-      <button class="btn hint" id="btnHint">ヒント</button>
-    </div>
-    <div class="btnrow" id="postBtns" hidden>
-      <button class="btn primary big" id="btnNext">次の問題 ▶</button>
+        <div class="msg" id="fbBox" aria-live="polite"></div>
+
+        <div class="btnrow" id="preBtns">
+          <button class="btn primary big" id="btnCheck">答え合わせ ✓</button>
+          <button class="btn hint" id="btnHint">ヒント</button>
+        </div>
+        <!-- 「次の問題」は解説の上に置く（解説が長くても押しやすい） -->
+        <div class="btnrow" id="postBtns" hidden>
+          <button class="btn primary big" id="btnNext">次の問題 ▶</button>
+        </div>
+
+        <div class="explain" id="explainBox"></div>
+      </div>
     </div>
   </section>
 
