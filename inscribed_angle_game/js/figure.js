@@ -83,18 +83,20 @@ class Figure {
   /* 角の印：頂点 Vx、2本の辺の先 A, B。小さいほうの角に弧を描く
      text … '50°' や 'x'
      opt.q … true なら「求める角」の色
-     opt.r … 弧の半径 */
+     opt.r … 弧の半径
+     opt.cls … 色の名前（'b'＝青、'o'＝オレンジ、'g'＝灰色）。定理の確認ページで使う */
   angle(Vx, A, B, text, opt = {}) {
     const r = opt.r || 22;
     const u1 = vNrm(vSub(A, Vx)), u2 = vNrm(vSub(B, Vx));
     const cross = u1.x * u2.y - u1.y * u2.x;
     const s = vAdd(Vx, vMul(u1, r)), e = vAdd(Vx, vMul(u2, r));
-    this.back.push(`<path class="${opt.q ? 'mkq' : 'mk'}" d="M${f1(s.x)} ${f1(s.y)} A${r} ${r} 0 0 ${cross > 0 ? 1 : 0} ${f1(e.x)} ${f1(e.y)}"/>`);
+    const mc = opt.cls ? 'mk' + opt.cls : opt.q ? 'mkq' : 'mk', tc = opt.cls ? 'a' + opt.cls : opt.q ? 'aq' : 'al';
+    this.back.push(`<path class="${mc}" d="M${f1(s.x)} ${f1(s.y)} A${r} ${r} 0 0 ${cross > 0 ? 1 : 0} ${f1(e.x)} ${f1(e.y)}"/>`);
     if (text) {
       let bis = vAdd(u1, u2);
       if (vLen(bis) < 0.05) bis = V2(-u1.y, u1.x);   // ほぼ180°のとき
       const pos = vAdd(Vx, vMul(vNrm(bis), r + (opt.gap || 15)));
-      this.front.push(`<text class="${opt.q ? 'aq' : 'al'}" x="${f1(pos.x)}" y="${f1(pos.y)}">${text}</text>`);
+      this.front.push(`<text class="${tc}" x="${f1(pos.x)}" y="${f1(pos.y)}">${text}</text>`);
     }
     return this;
   }
@@ -107,7 +109,32 @@ class Figure {
     return this;
   }
 
+  // 円周上の弧に色をつける（from から反時計回りに to まで。角度は度）
+  arc(from, to, cls = 'hl') {
+    const d = ((to - from) % 360 + 360) % 360;
+    const s = onCircle(from), e = onCircle(to);
+    this.back.unshift(`<path class="${cls}" d="M${f1(s.x)} ${f1(s.y)} A${FIG.R} ${FIG.R} 0 ${d > 180 ? 1 : 0} 0 ${f1(e.x)} ${f1(e.y)}"/>`);
+    return this;
+  }
+
+  // 中心 O の角を、from の向きから反時計回りに to の向きまで描く（180°をこえる角も描ける）
+  centralAngle(from, to, r, cls, text) {
+    const d = ((to - from) % 360 + 360) % 360, rad = t => t * Math.PI / 180;
+    const at = (t, k) => V2(FIG.CX + k * Math.cos(rad(t)), FIG.CY - k * Math.sin(rad(t)));
+    const s = at(from, r), e = at(to, r), m = at(from + d / 2, r + 15);
+    this.back.push(`<path class="mk${cls}" d="M${f1(s.x)} ${f1(s.y)} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${f1(e.x)} ${f1(e.y)}"/>`);
+    if (text) this.front.push(`<text class="a${cls}" x="${f1(m.x)}" y="${f1(m.y)}">${text}</text>`);
+    return this;
+  }
+
+  // 図の表示範囲を広げる（円の外に点があるとき）
+  view(x, y, w, h) { this.vb = [x, y, w, h]; return this; }
+
+  // <svg> の中身だけ（定理の確認ページで使う）
+  inner() { return this.back.join('') + this.front.join(''); }
+
   svg(aria) {
-    return `<svg class="fig" viewBox="0 0 ${FIG.W} ${FIG.H}" role="img" aria-label="${aria || '図'}">${this.back.join('')}${this.front.join('')}</svg>`;
+    const vb = (this.vb || [0, 0, FIG.W, FIG.H]).map(f1).join(' ');
+    return `<svg class="fig" viewBox="${vb}" role="img" aria-label="${aria || '図'}">${this.inner()}</svg>`;
   }
 }

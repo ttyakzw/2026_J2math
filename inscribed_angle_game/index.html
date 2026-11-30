@@ -14,7 +14,7 @@
 <!--
   index.html は「画面の骨組み」だけを書くファイルです。
   見た目 → css/style.css　　動き → js/ フォルダの中
-  画面は4つ（start / quiz / result / records）あり、
+  画面は5つ（start / quiz / result / records / theory）あり、
   class="screen active" がついているものだけが表示されます。
 -->
 <div id="app">
@@ -52,6 +52,9 @@
     <div class="btnrow">
       <button class="btn primary big" id="btnStart">スタート ▶</button>
       <button class="btn ghost" id="btnRecords">自分の記録を見る</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn theory" id="btnTheory">📐 定理を確認する（図を動かして学ぼう）</button>
     </div>
   </section>
 
@@ -132,6 +135,38 @@
       <button class="btn ghost" id="btnHome">レベルを選び直す</button>
       <button class="btn ghost" id="btnRecords2">自分の記録</button>
     </div>
+    <div class="btnrow">
+      <button class="btn theory" id="btnTheory2">📐 定理を確認する</button>
+    </div>
+  </section>
+
+  <!-- ===================== ⑤ 定理の確認 ===================== -->
+  <section class="screen" id="screen-theory">
+    <div class="qhead">
+      <b class="thhead">定理の確認</b>
+      <button class="btn ghost small" id="btnThReset" type="button">はじめの形にもどす</button>
+      <button class="btn ghost small" id="btnThBack" type="button">← もどる</button>
+    </div>
+    <div class="ttabs" id="thTabs"></div>
+    <div class="quizgrid">
+      <div class="qleft">
+        <div class="card qcard">
+          <div class="figwrap"><svg class="fig thfig" id="thFig" viewBox="0 0 320 300" role="img" aria-label="点を動かせる円の図"></svg></div>
+          <p class="note">● の点を指（マウス）でドラッグして動かしてみよう。</p>
+        </div>
+      </div>
+      <div class="qright">
+        <div class="card">
+          <h2 id="thTitle"></h2>
+          <p class="thst" id="thStatement"></p>
+        </div>
+        <div class="card thread" id="thRead" aria-live="polite"></div>
+        <div class="card">
+          <div class="thwhy" id="thWhy"></div>
+          <p class="ref" id="thRef"></p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== ④ 自分の記録 ===================== -->
@@ -161,6 +196,7 @@
 <script src="js/problems.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/sender.js"></script>
+<script src="js/theory.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

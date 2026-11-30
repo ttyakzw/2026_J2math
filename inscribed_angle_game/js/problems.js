@@ -57,8 +57,69 @@ const PRINTS = {
    問題の作り方（1）中心角・同じ弧・直径
 ========================================================= */
 
-// 円周角と中心角（∠APB ＝ ½∠AOB）
+// 円周角と中心角：基本（50%）、2つの円周角の和（25%）、三角形と組み合わせ（25%）
 function genCenter() {
+  const r = Math.random();
+  if (r < 0.25) return genCenterSum();
+  if (r < 0.5) return genCenterTri();
+  return genCenterBasic();
+}
+
+// 2つの円周角から中心角を求める（∠AOC ＝ 2∠APB ＋ 2∠BQC）
+function genCenterSum() {
+  const a = rnd(20, 40), b = rnd(20, 40), m = 270 + rnd(-8, 8);
+  const A = onCircle(m - 2 * a), B = onCircle(m), C = onCircle(m + 2 * b);
+  const P = onCircle(rnd(112, 128)), Q = onCircle(rnd(52, 68));
+  const F = new Figure().circle().center(0, -14);
+  F.seg(P, A).seg(P, B).seg(Q, B).seg(Q, C).seg(F.O, A).seg(F.O, C);
+  F.label(A, 'A').label(B, 'B').label(C, 'C').label(P, 'P').label(Q, 'Q');
+  F.angle(P, A, B, `${a}°`, { r: 30 });
+  F.angle(Q, B, C, `${b}°`, { r: 30 });
+  F.angle(F.O, A, C, 'x', { q: true, r: 20 });
+  const ans = 2 * (a + b);
+  return {
+    type: 'center', answer: ans, fig: F.svg('円Oの周上の点A,B,C,P,Q。PからA,Bへ、QからB,Cへ線分。OからA,Cへ半径'),
+    text: `O は円の中心です。∠APB ＝ ${a}°、∠BQC ＝ ${b}° のとき、∠x（∠AOC）の大きさを求めよう。`,
+    hint: '補助線 OB をひいて、∠AOC を ∠AOB と ∠BOC に分けて考えよう。',
+    steps: [
+      '補助線 OB をひく',
+      `∠AOB は ${arc('AB')} に対する中心角なので　∠AOB ＝ ${a} × 2 ＝ ${2 * a}°`,
+      `∠BOC は ${arc('BC')} に対する中心角なので　∠BOC ＝ ${b} × 2 ＝ ${2 * b}°`,
+      `x ＝ ${2 * a} ＋ ${2 * b} ＝ <b>${ans}°</b>`,
+    ],
+  };
+}
+
+// 中心角と三角形の角を組み合わせる（弦ACと半径OBの交点D）
+function genCenterTri() {
+  let a, b;
+  do { b = rnd(52, 68); a = rnd(22, 50); } while (b - a < 12);
+  const tB = 250;
+  const A = onCircle(tB - (180 - 2 * b)), B = onCircle(tB), C = onCircle(tB + 2 * a);
+  const F = new Figure().circle().center(0, -14);
+  const D = intersect(A, C, F.O, B);
+  F.seg(A, C).seg(F.O, B).seg(F.O, C).seg(A, B);
+  F.label(A, 'A').label(B, 'B').label(C, 'C');
+  F.text(vAdd(D, vMul(vNrm(vSub(vAdd(B, C), vMul(D, 2))), 16)), 'D');
+  F.angle(D, A, F.O, `${a + b}°`, { r: 14, gap: 18 });
+  F.angle(B, A, F.O, `${b}°`, { r: 24, gap: 13 });
+  F.angle(C, F.O, A, 'x', { q: true, r: 36 });
+  const ans = b - a;
+  return {
+    type: 'center', answer: ans, fig: F.svg('円Oの周上の点A,B,C。弦ACと半径OBが点Dで交わる'),
+    text: `O は円の中心で、弦 AC と半径 OB が点 D で交わっています。∠ADO ＝ ${a + b}°、∠ABO ＝ ${b}° のとき、∠x（∠OCA）の大きさを求めよう。`,
+    hint: 'まず △ABD で ∠BAC を求めよう。∠BAC と ∠BOC は、同じ弧に対する円周角と中心角だよ。',
+    steps: [
+      `∠ADO は △ABD の外角なので　∠BAC ＝ ${a + b} − ${b} ＝ ${a}°`,
+      `∠BAC は ${arc('BC')} に対する円周角なので　∠BOC ＝ ${a} × 2 ＝ ${2 * a}°`,
+      `∠ODC ＝ ∠ADB ＝ 180 − ${a + b} ＝ ${180 - a - b}°（対頂角）`,
+      `△ODC の内角の和より　x ＝ 180 − ${2 * a} − ${180 - a - b} ＝ <b>${ans}°</b>`,
+    ],
+  };
+}
+
+// 円周角と中心角（∠APB ＝ ½∠AOB）
+function genCenterBasic() {
   const a = pick([60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]);  // ∠AOB
   const A = onCircle(270 - a / 2), B = onCircle(270 + a / 2), P = onCircle(90 + rnd(-35, 35));
   const F = new Figure().circle().center(0, -14);
@@ -82,8 +143,45 @@ function genCenter() {
   };
 }
 
-// 同じ弧に対する円周角は等しい
+// 同じ弧に対する円周角：基本（60%）、円の外で交わる直線と組み合わせ（40%）
 function genSame() {
+  return Math.random() < 0.4 ? genSameOut() : genSameBasic();
+}
+
+// 直線 AD と BC が円の外の点 P で交わる（△DBP の外角）
+function genSameOut() {
+  let b, c, A, B, C, D, P;
+  for (;;) {
+    b = rnd(20, 35); c = rnd(45, 70);
+    if (c - b < 15) continue;
+    const tA = rnd(110, 130), tC = rnd(300, 320);
+    if (tC - (tA + 2 * c) < 50) continue;   // B と C が近すぎると角の印が重なる
+    A = onCircle(tA); B = onCircle(tA + 2 * c); C = onCircle(tC); D = onCircle(tC + 2 * b);
+    P = intersect(A, D, B, C);
+    if (P.x > C.x + 20 && P.x < 420 && P.y > 40 && P.y < FIG.H - 40) break;
+  }
+  const F = new Figure().circle().view(16, 16, Math.max(FIG.W, P.x + 28) - 16, FIG.H - 32);
+  F.seg(A, P).seg(B, P).seg(B, D).seg(A, C);
+  F.label(A, 'A').label(B, 'B').label(C, 'C').label(D, 'D');
+  F.text(vAdd(P, V2(14, 0)), 'P');
+  F.angle(B, D, C, `${b}°`, { r: 46 });
+  F.angle(C, B, A, `${c}°`, { r: 20, gap: 13 });
+  F.angle(P, A, B, 'x', { q: true, r: 34 });
+  const ans = c - b;
+  return {
+    type: 'same', answer: ans, fig: F.svg('円周上の4点A,B,C,D。直線ADとBCが円の外の点Pで交わる'),
+    text: `4点 A, B, C, D は円周上にあり、直線 AD と BC は点 P で交わっています。∠DBC ＝ ${b}°、∠ACB ＝ ${c}° のとき、∠x（∠APB）の大きさを求めよう。`,
+    hint: '∠ACB と同じ弧に対する円周角を探そう。そのあと △DBP の外角を考えよう。',
+    steps: [
+      `∠ADB と ∠ACB は、どちらも ${arc('AB')} に対する円周角なので　∠ADB ＝ ${c}°`,
+      '∠ADB は △DBP の外角なので　∠ADB ＝ ∠DBP ＋ ∠DPB',
+      `x ＝ ${c} − ${b} ＝ <b>${ans}°</b>`,
+    ],
+  };
+}
+
+// 同じ弧に対する円周角は等しい
+function genSameBasic() {
   const b = rnd(25, 70);
   const A = onCircle(270 - b), B = onCircle(270 + b);
   const P = onCircle(90 + rnd(25, 55)), Q = onCircle(90 - rnd(25, 55));
@@ -102,6 +200,7 @@ function genSame() {
 
 // 直径に対する円周角は 90°
 function genDiameter() {
+  if (Math.random() < 0.34) return genDiameterSame();
   const th = pick([40, 50, 60, 70, 80, 100, 110, 120, 130, 140]) + pick([0, 2, 4, 6]);
   const h = th / 2;
   if (Math.random() < 0.5) {
@@ -130,6 +229,31 @@ function genDiameter() {
     text: `AB は円 O の直径です。∠CAB ＝ ${h}° のとき、∠x（∠ADC）の大きさを求めよう。`,
     hint: `まず ∠ACB を考えよう。∠ADC と同じ弧に対する円周角はどれ？`,
     steps: ['AB は直径なので　∠ACB ＝ 90°', `△ABC で　∠ABC ＝ 180 − 90 − ${h} ＝ ${90 - h}°`, `∠ADC と ∠ABC は、どちらも ${arc('AC')} に対する円周角なので　<b>x ＝ ${90 - h}°</b>`],
+  };
+}
+
+// AC が直径。∠BDC（＝∠BAC）から ∠ACB を求める
+function genDiameterSame() {
+  let d, tA, tD;
+  // BD が中心 O の近くを通らないようにする（B と D が直径の両はしに近いと O の文字と重なる）
+  do { d = rnd(40, 70); tA = 150 + rnd(-10, 10); tD = rnd(45, 80); }
+  while (Math.abs(tA + 180 - 2 * d - tD - 180) < 25);
+  const tC = tA + 180;
+  const A = onCircle(tA), C = onCircle(tC), B = onCircle(tC - 2 * d), D = onCircle(tD);
+  const F = new Figure().circle().center(0, -15);
+  F.seg(A, C).poly([A, B, C, D]).seg(B, D);
+  F.label(A, 'A').label(B, 'B').label(C, 'C').label(D, 'D');
+  F.angle(D, B, C, `${d}°`, { r: 30 });
+  F.angle(C, A, B, 'x', { q: true, r: 30 });
+  return {
+    type: 'diameter', answer: 90 - d, fig: F.svg('ACが円Oの直径。円周上の点B,Dと四角形ABCD'),
+    text: `AC は円 O の直径です。∠BDC ＝ ${d}° のとき、∠x（∠ACB）の大きさを求めよう。`,
+    hint: '∠BDC と同じ弧に対する円周角はどれ？ 直径に対する円周角も使おう。',
+    steps: [
+      `∠BAC と ∠BDC は、どちらも ${arc('BC')} に対する円周角なので　∠BAC ＝ ${d}°`,
+      'AC は直径なので　∠ABC ＝ 90°',
+      `△ABC の内角の和より　x ＝ 180 − 90 − ${d} ＝ <b>${90 - d}°</b>`,
+    ],
   };
 }
 
@@ -336,7 +460,7 @@ function genTangent() {
 //   short：記録の表やグラフに出る短い名前
 //   hideType: true にすると、出題中に問題の種類名を出さない（どの定理を使うか自分で見抜く練習）
 const LEVELS = {
-  1: { name: 'Lv.1 基本', short: 'Lv1', sub: '必ず身につけたい基本：中心角・同じ弧・直径・弧の比',
+  1: { name: 'Lv.1 基本', short: 'Lv1', sub: '必ず身につけたい基本：中心角・同じ弧・直径・弧の比（三角形との組み合わせもあり）',
        gens: [genCenter, genSame, genDiameter, genRatio] },
   2: { name: 'Lv.2 発展', short: 'Lv2', sub: '基本の組み合わせ：反対側の弧・等分・交わる弦・内接四角形・接弦定理',
        gens: [genMinor, genEqual, genChord, genCyclic, genTangent] },

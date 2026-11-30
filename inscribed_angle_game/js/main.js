@@ -27,7 +27,7 @@ const S = {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
-  $('app').classList.toggle('quizmode', id === 'screen-quiz');  // 出題画面だけ横に広げる
+  $('app').classList.toggle('quizmode', id === 'screen-quiz' || id === 'screen-theory');  // 出題・定理の画面は横に広げる
   window.scrollTo(0, 0);
 }
 
@@ -347,6 +347,9 @@ function setup() {
   $('btnRecords').onclick = renderRecords;
   $('btnRecords2').onclick = renderRecords;
   $('btnBack').onclick = () => { renderStart(); showScreen('screen-start'); };
+  $('btnTheory').onclick = () => openTheory('screen-start');
+  $('btnTheory2').onclick = () => openTheory('screen-result');
+  setupTheory();
   $('selClass').onchange = $('inpNumber').oninput = () => Store.saveProfile($('selClass').value, $('inpNumber').value.trim());
 
   // PC のキーボードでも答えられるように
