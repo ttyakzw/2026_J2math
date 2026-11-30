@@ -225,10 +225,32 @@ function renderResult() {
     </div>
     <div class="subid">${LEVELS[r.level].name}　${p.className || 'クラス未入力'} ${p.number ? p.number + '番' : '番号未入力'}${r.timeout ? '　（時間切れ）' : ''}</div>`;
 
+  // プリント No. 表：No.1〜9（接弦定理が出たときは No.12 も）。
+  // そのプリントの種類で1問でも間違えたら ✗、全部正解なら ✓、出題がなければ －
+  const noStat = {};
+  Object.entries(r.byType).forEach(([k, [ok, n]]) => TYPES[k].nos.forEach(no => {
+    noStat[no] = noStat[no] || { ok: 0, n: 0 };
+    noStat[no].ok += ok; noStat[no].n += n;
+  }));
+  const nos = [1, 2, 3, 4, 5, 6, 7, 8, 9].concat(noStat[12] ? [12] : []);
+  $('noGrid').innerHTML = nos.map(no => {
+    const st = noStat[no];
+    const c = !st ? 'none' : st.ok === st.n ? 'ok' : 'ng';
+    const mark = { none: '－', ok: '✓', ng: '✗ 復習' }[c];
+    return `<button type="button" class="nochip ${c}" data-no="${no}" ${st ? '' : 'disabled'}>
+      <b>No.${no}</b><span class="nomark">${mark}</span><span class="notitle">${PRINTS[no]}</span></button>`;
+  }).join('');
+  $('noGrid').querySelectorAll('.nochip:not([disabled])').forEach(b => b.onclick = () => {
+    const el = document.querySelector(`#reviewList [data-nos~="${b.dataset.no}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+
   // 復習ガイド：間違えた種類を上に
   const entries = Object.entries(r.byType).sort((a, b) => (a[1][0] - a[1][1]) - (b[1][0] - b[1][1]));
   $('reviewList').innerHTML = entries.map(([k, [ok, n]]) => `
-    <div class="review ${ok === n ? 'okk' : ''}">
+    <div class="review ${ok === n ? 'okk' : ''}" data-nos="${TYPES[k].nos.join(' ')}">
       <b>${ok === n ? '✓' : '✗'} ${TYPES[k].name}　${ok}/${n} 正解</b>
       プリント：${TYPES[k].review}
     </div>`).join('') || '<p class="empty">解いた問題がありません</p>';
@@ -236,7 +258,7 @@ function renderResult() {
   $('qList').innerHTML = S.log.map((l, i) => `
     <div class="qitem">
       <b>${i + 1}.</b>
-      <span class="qs">${TYPES[l.q.type].name}　答え ${l.q.answer}°${l.ok ? '' : `（あなた：${l.timeout ? '時間切れ' : l.user + '°'}）`}</span>
+      <span class="qs">${TYPES[l.q.type].name}（No.${TYPES[l.q.type].nos.join('・No.')}）　答え ${l.q.answer}°${l.ok ? '' : `（あなた：${l.timeout ? '時間切れ' : l.user + '°'}）`}</span>
       <span class="badge ${l.ok ? 'ok' : 'ng'}">${l.ok ? '✓ 正解' : '✗ 不正解'}</span>
     </div>`).join('');
 
